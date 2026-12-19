@@ -40,7 +40,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 20px;
+            padding: 10px;
         }
         
         #topBar {
@@ -48,7 +48,7 @@
             justify-content: space-between;
             align-items: center;
             background: rgba(0, 0, 0, 0.5);
-            padding: 15px 20px;
+            padding: 10px 15px;
             border-radius: 10px;
             backdrop-filter: blur(10px);
         }
@@ -60,15 +60,37 @@
         }
         
         .stat-label {
-            font-size: 12px;
+            font-size: 10px;
             opacity: 0.7;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         
         .stat-value {
-            font-size: 24px;
+            font-size: 18px;
             font-weight: bold;
             font-variant-numeric: tabular-nums;
+        }
+        
+        #modeButtons {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+        
+        .modeBtn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modeBtn.active {
+            background: rgba(76, 175, 80, 0.6);
+            border-color: #4CAF50;
         }
         
         #bottomControls {
@@ -78,14 +100,43 @@
             pointer-events: auto;
         }
         
+        #bottomControls.single .controls-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        #bottomControls.dual {
+            justify-content: space-around;
+        }
+        
+        .controls-group {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .player-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            opacity: 0.7;
+            white-space: nowrap;
+        }
+        
+        .controls-group {
+            position: relative;
+        }
+        
         .controlButton {
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.2);
             border: 2px solid rgba(255, 255, 255, 0.5);
             color: white;
-            font-size: 32px;
+            font-size: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -99,10 +150,19 @@
             transform: scale(0.95);
         }
         
+        .controlButton.player2 {
+            border-color: rgba(100, 150, 255, 0.5);
+        }
+        
+        .controlButton.player2:active,
+        .controlButton.player2.active {
+            background: rgba(100, 150, 255, 0.4);
+        }
+        
         #thrustButton {
-            width: 100px;
-            height: 100px;
-            font-size: 40px;
+            width: 75px;
+            height: 75px;
+            font-size: 30px;
         }
         
         #messageOverlay {
@@ -110,43 +170,90 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.8);
-            padding: 30px 50px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 25px 40px;
             border-radius: 15px;
             text-align: center;
             backdrop-filter: blur(10px);
             display: none;
             pointer-events: auto;
+            min-width: 280px;
         }
         
         #messageOverlay h2 {
-            font-size: 32px;
-            margin-bottom: 15px;
+            font-size: 28px;
+            margin-bottom: 10px;
         }
         
         #messageOverlay p {
-            font-size: 18px;
+            font-size: 16px;
             opacity: 0.8;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+        }
+        
+        #highScoreList {
+            margin: 15px 0;
+            text-align: left;
+        }
+        
+        #highScoreList h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #FFD700;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .score-item .rank {
+            color: #FFD700;
+            font-weight: bold;
         }
         
         #restartButton {
             background: #4CAF50;
             color: white;
             border: none;
-            padding: 15px 40px;
-            font-size: 18px;
-            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 20px;
             cursor: pointer;
+            margin-top: 10px;
         }
         
         #restartButton:active {
             background: #45a049;
         }
+        
+        #soundToggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+        }
     </style>
 </head>
 <body>
     <canvas id="gameCanvas"></canvas>
+    
+    <div id="soundToggle">🔊</div>
     
     <div id="uiOverlay">
         <div id="topBar">
@@ -166,18 +273,35 @@
                 <div class="stat-label">Score</div>
                 <div class="stat-value" id="scoreValue">0</div>
             </div>
+            <div id="modeButtons">
+                <button class="modeBtn active" id="singleModeBtn">1 Speler</button>
+                <button class="modeBtn" id="dualModeBtn">2 Spelers</button>
+            </div>
         </div>
         
-        <div id="bottomControls">
-            <div class="controlButton" id="leftButton">◀</div>
-            <div class="controlButton" id="thrustButton">▲</div>
-            <div class="controlButton" id="rightButton">▶</div>
+        <div id="bottomControls" class="single">
+            <div class="controls-group" id="player1Controls">
+                <div class="player-label">Speler 1</div>
+                <div class="controlButton" id="p1LeftButton">◀</div>
+                <div class="controlButton" id="p1ThrustButton">▲</div>
+                <div class="controlButton" id="p1RightButton">▶</div>
+            </div>
+            <div class="controls-group" id="player2Controls" style="display: none;">
+                <div class="player-label">Speler 2</div>
+                <div class="controlButton player2" id="p2LeftButton">◀</div>
+                <div class="controlButton player2" id="p2ThrustButton">▲</div>
+                <div class="controlButton player2" id="p2RightButton">▶</div>
+            </div>
         </div>
     </div>
     
     <div id="messageOverlay">
         <h2 id="messageTitle">Gelandeerd!</h2>
         <p id="messageText">Je hebt veilig geland.</p>
+        <div id="highScoreList" style="display: none;">
+            <h3>🏆 High Scores</h3>
+            <div id="scoreItems"></div>
+        </div>
         <button id="restartButton">Opnieuw</button>
     </div>
     
