@@ -10,6 +10,7 @@
   <script src="physics.js" defer></script>
   <script src="level.js" defer></script>
   <script src="renderer.js" defer></script>
+  <script src="audio.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body data-flight-state="ready">
@@ -29,6 +30,7 @@
       </div>
       <div class="top-actions">
         <span id="gpu-status" class="gpu-badge">INITIALIZING GPU</span>
+        <button id="sound-button" class="icon-button sound-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound (M)"><span id="sound-icon" aria-hidden="true">♪</span></button>
         <button id="restart-button" class="icon-button" type="button" aria-label="Reset flight" title="Reset flight (R)">↻</button>
       </div>
     </header>
@@ -85,7 +87,7 @@
         <p id="overlay-copy">Guide ML-01 to the illuminated pad. Flight physics stay in two dimensions while the lunar surface, lander, and effects render in 3D.</p>
         <p id="overlay-stats" class="overlay-stats">Safe touchdown · descent ≤ 4.2 m/s · drift ≤ 3.0 m/s · tilt ≤ 8°</p>
         <button id="primary-button" class="primary-button" type="button">Start descent</button>
-        <p class="overlay-footnote">Touch controls support simultaneous rotation and thrust</p>
+        <p class="overlay-footnote">Sound starts after your first input · M or the ♪ button mutes audio</p>
       </div>
     </section>
 

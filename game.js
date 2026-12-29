@@ -3,6 +3,7 @@
 
   const physics = window.MoonlanderPhysics;
   const Renderer = window.MoonlanderRenderer;
+  const Audio = window.MoonlanderAudio;
   const LEVEL = window.MoonlanderLevel;
 
   const canvas = document.getElementById('game-canvas');
@@ -24,7 +25,9 @@
     restartButton: document.getElementById('restart-button'),
     announcer: document.getElementById('announcer'),
     fatalError: document.getElementById('fatal-error'),
-    fatalMessage: document.getElementById('fatal-message')
+    fatalMessage: document.getElementById('fatal-message'),
+    soundButton: document.getElementById('sound-button'),
+    soundIcon: document.getElementById('sound-icon')
   };
 
   let renderer;
@@ -43,11 +46,13 @@
   let resultTimer = 0;
   let exhaustRemainder = 0;
   let lastReason = '';
+  let lowFuelWarningPlayed = false;
   let running = true;
   const activePointers = new Map();
   const touchControls = { left: false, right: false, thrust: false };
   const keyControls = { left: false, right: false, thrust: false };
   const controlButtons = Array.from(document.querySelectorAll('[data-control]'));
+  const audio = new Audio({ muted: readMutedPreference() });
 
   function showFatalError(error) {
     const message = error && error.message === 'WebGL 2 is not available'
@@ -60,6 +65,54 @@
     ui.overlay.setAttribute('aria-hidden', 'true');
   }
 
+  function readMutedPreference() {
+    try {
+      return window.localStorage.getItem('moonlander-muted') === 'true';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function storeMutedPreference(muted) {
+    try {
+      window.localStorage.setItem('moonlander-muted', String(muted));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateSoundButton() {
+    const label = audio.muted ? 'Enable sound' : 'Mute sound';
+    ui.soundButton.setAttribute('aria-label', label);
+    ui.soundButton.setAttribute('aria-pressed', String(audio.muted));
+    ui.soundButton.title = `${label} (M)`;
+    ui.soundButton.classList.toggle('is-muted', audio.muted);
+    ui.soundIcon.textContent = audio.muted ? '×' : '♪';
+  }
+
+  async function unlockAudio() {
+    const unlocked = await audio.unlock();
+    const unavailable = !unlocked && !audio.muted;
+    ui.soundButton.classList.toggle('is-unavailable', unavailable);
+    if (unavailable) {
+      ui.soundButton.title = 'Audio could not start · tap to retry';
+    } else {
+      updateSoundButton();
+    }
+  }
+
+  function toggleSound() {
+    const muted = !audio.muted;
+    audio.setMuted(muted);
+    storeMutedPreference(muted);
+    updateSoundButton();
+    ui.announcer.textContent = muted ? 'Sound muted' : 'Sound enabled';
+    if (!muted) {
+      unlockAudio();
+    }
+  }
+
   function readInput() {
     const left = touchControls.left || keyControls.left;
     const right = touchControls.right || keyControls.right;
@@ -70,6 +123,8 @@
   }
 
   function clearControls() {
+    audio.setEngine(false);
+    audio.setRotation(false, 0);
     activePointers.clear();
     for (const key of Object.keys(touchControls)) {
       touchControls[key] = false;
@@ -141,12 +196,16 @@
     resultTimer = 0;
     exhaustRemainder = 0;
     lastReason = '';
+    lowFuelWarningPlayed = false;
     clearControls();
     showOverlay('ready');
+    updateSoundButton();
     updateHud();
   }
 
   function startFlight() {
+    unlockAudio();
+    lowFuelWarningPlayed = false;
     if (state.status !== 'ready') {
       resetGame();
     }
@@ -238,6 +297,10 @@
   function fixedUpdate(dt) {
     const result = physics.stepPhysics(state, readInput(), LEVEL, dt);
     state = result.state;
+    if (!lowFuelWarningPlayed && state.status === 'playing' && state.fuel <= 25 && state.fuel > 0) {
+      lowFuelWarningPlayed = true;
+      audio.lowFuel();
+    }
     if (result.events.thrustActive) {
       spawnExhaust(dt);
     } else {
@@ -249,9 +312,11 @@
       accumulator = 0;
       clearControls();
       if (result.events.touchdown === 'landed') {
+        audio.landing();
         spawnLandingDust();
         ui.announcer.textContent = 'Touchdown confirmed';
       } else {
+        audio.crash();
         spawnExplosion();
         ui.announcer.textContent = `Lander lost. ${lastReason}`;
       }
@@ -338,6 +403,8 @@
       updateHud();
       const input = readInput();
       const thrustActive = state.status === 'playing' && input.thrust && state.fuel > 0;
+      audio.setEngine(thrustActive);
+      audio.setRotation(state.status === 'playing' && input.rotate !== 0, input.rotate);
       renderer.render(state, particles, thrustActive, now / 1000);
     }
     requestAnimationFrame(animate);
@@ -350,6 +417,7 @@
       if (event.pointerType === 'mouse' && event.button !== 0) {
         return;
       }
+      unlockAudio();
       activePointers.set(event.pointerId, control);
       button.setPointerCapture(event.pointerId);
       updateTouchControls();
@@ -378,6 +446,11 @@
   };
 
   window.addEventListener('keydown', function (event) {
+    if (event.code === 'KeyM' && !event.repeat) {
+      event.preventDefault();
+      toggleSound();
+      return;
+    }
     if (event.code === 'KeyR') {
       event.preventDefault();
       resetGame();
@@ -397,6 +470,7 @@
     const control = keyMap[event.code];
     if (control) {
       event.preventDefault();
+      unlockAudio();
       keyControls[control] = true;
     }
   });
@@ -411,6 +485,7 @@
 
   ui.primaryButton.addEventListener('click', startFlight);
   ui.restartButton.addEventListener('click', resetGame);
+  ui.soundButton.addEventListener('click', toggleSound);
   window.addEventListener('blur', clearControls);
   window.addEventListener('resize', function () {
     renderer.resize();

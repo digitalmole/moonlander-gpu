@@ -30,8 +30,11 @@ Pages availability and site visibility for a private repository depend on your G
 - **Rotate:** hold **A/D**, **Left/Right Arrow**, or the two on-screen **ROTATE** buttons.
 - **Reset:** press **R** or the reset button.
 - **Start:** press **Enter**, **Space**, or **Start descent**.
+- **Sound:** press **M** or the **♪** button to mute or enable audio. The preference is saved locally.
 
 The touch buttons use Pointer Events and pointer capture, so rotation and thrust can be held simultaneously on an iPad. The layout accounts for device safe areas and caps rendering at 2× device pixel ratio.
+
+Sound is synthesized with Web Audio and starts only after your first input, following browser autoplay rules. Engine, rotation, landing, crash, and low-fuel effects use no downloaded audio assets. The iPad's silent switch and system volume still apply.
 
 ## Landing limits
 
@@ -48,7 +51,8 @@ Telemetry turns red when a speed or tilt limit is exceeded. Fuel is consumed onl
 - `level.js` contains the shared terrain, landing pad, flight constants, and starting state.
 - `physics.js` contains deterministic, fixed-step-friendly 2D physics, terrain collision, fuel, rotation, and landing classification.
 - `renderer.js` contains the raw WebGL 2 renderer, matrix math, 3D mesh generation, lighting, terrain, lander, star field, and GPU point particles.
-- `game.js` contains the fixed-timestep game loop, input, telemetry, particles, and mission state flow.
+- `audio.js` contains the Web Audio graph, synthesized effects, smooth engine loops, and mute state.
+- `game.js` contains the fixed-timestep game loop, input, telemetry, particles, audio event wiring, and mission state flow.
 - `index.html` and `styles.css` provide the responsive interface and touch controls.
 
 The simulation is constrained to the XY plane. Depth, perspective, mesh lighting, and visual-only particle Z motion provide the 3D presentation without changing the 2D gameplay.
