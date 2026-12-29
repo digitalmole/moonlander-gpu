@@ -162,6 +162,20 @@ button:focus-visible {
   background: rgba(124, 247, 228, 0.18);
 }
 
+.sound-button {
+  color: #7cf7e4;
+  font-size: 20px;
+}
+
+.sound-button.is-muted {
+  border-color: rgba(255, 128, 117, 0.42);
+  color: #ff8075;
+}
+
+.sound-button.is-unavailable {
+  opacity: 0.45;
+}
+
 .telemetry-panel {
   position: absolute;
   z-index: 2;
