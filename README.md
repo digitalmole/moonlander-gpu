@@ -12,7 +12,17 @@ For a loopback-only local server:
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8080`. To play on an iPad, deploy these static files to a web host you control and open the page in Safari.
+Then open `http://127.0.0.1:8080`.
+
+## GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` verifies the game and publishes only its runtime files. It runs after pushes to `main` and supports manual dispatches.
+
+1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+2. Merge the game pull request. The push to `main` starts the **Deploy moonlander to Pages** workflow.
+3. After the workflow finishes, open `https://digitalmole.github.io/moonlander-gpu/` in Safari or another WebGL 2-capable browser.
+
+Pages availability and site visibility for a private repository depend on your GitHub plan and account or organization settings.
 
 ## Controls
 
